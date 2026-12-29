@@ -1,0 +1,22 @@
+{
+  "name": "sparow-exam-skill",
+  "description": "Seven skills for Indian government exams: read the notice, check age and photo, plan, attempt, analyse mocks and score typing tests.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Dev Patel",
+    "url": "https://github.com/dev3434patel"
+  },
+  "homepage": "https://github.com/dev3434patel/sparow-exam-skill",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "chatgpt-skills",
+    "claude-skills",
+    "antigravity-skills",
+    "ssc",
+    "upsc",
+    "ibps",
+    "typing-test",
+    "india"
+  ]
+}

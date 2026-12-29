@@ -1,0 +1,16 @@
+{
+  "name": "sparow-exam-skill",
+  "description": "Seven skills for Indian government exams: read the notice, check age and photo, plan, attempt, analyse mocks and score typing tests.",
+  "owner": {
+    "name": "Dev Patel",
+    "url": "https://github.com/dev3434patel"
+  },
+  "plugins": [
+    {
+      "name": "sparow-exam-skill",
+      "source": "./",
+      "description": "Seven skills for Indian government exams: read the notice, check age and photo, plan, attempt, analyse mocks and score typing tests.",
+      "category": "education"
+    }
+  ]
+}

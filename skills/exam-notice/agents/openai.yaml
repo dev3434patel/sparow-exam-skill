@@ -1,0 +1,5 @@
+interface:
+  display_name: "Sparow Read the notice"
+  short_description: "The official PDF on one page, each fact with its page number."
+  brand_color: "#283895"
+  default_prompt: "Use $exam-notice. Read this notification. What do I need to know?"

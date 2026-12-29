@@ -1,0 +1,5 @@
+interface:
+  display_name: "Sparow Study plan"
+  short_description: "More hours where the marks are."
+  brand_color: "#283895"
+  default_prompt: "Use $exam-plan. Exam on 14 March, 3 hours a day. Make my plan."

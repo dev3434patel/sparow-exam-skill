@@ -1,0 +1,5 @@
+interface:
+  display_name: "Sparow Typing test"
+  short_description: "Full and half mistakes, in English, Hindi or any script."
+  brand_color: "#283895"
+  default_prompt: "Use $exam-typing. Check my Hindi typing test, 2 minutes."

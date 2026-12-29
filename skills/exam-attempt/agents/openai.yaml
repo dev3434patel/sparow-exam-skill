@@ -1,0 +1,5 @@
+interface:
+  display_name: "Sparow Guess or leave"
+  short_description: "When a guess pays under negative marking."
+  brand_color: "#283895"
+  default_prompt: "Use $exam-attempt. 2 marks right, 0.5 off for wrong. Should I guess?"

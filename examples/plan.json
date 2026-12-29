@@ -1,0 +1,11 @@
+{
+  "start": "2027-01-04",
+  "exam": "2027-04-05",
+  "hours": 4,
+  "subjects": [
+    { "name": "Maths", "marks": 50, "score": 35 },
+    { "name": "Reasoning", "marks": 50, "score": 60 },
+    { "name": "English", "marks": 50, "score": 70 },
+    { "name": "General awareness", "marks": 50, "score": 40 }
+  ]
+}

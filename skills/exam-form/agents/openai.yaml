@@ -1,0 +1,5 @@
+interface:
+  display_name: "Sparow Photo and signature"
+  short_description: "Fix the file before the form rejects it."
+  brand_color: "#283895"
+  default_prompt: "Use $exam-form. Make my photo and signature fit this form."

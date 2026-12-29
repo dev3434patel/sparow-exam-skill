@@ -1,0 +1,5 @@
+interface:
+  display_name: "Sparow Age check"
+  short_description: "Your age on the cut-off date, to the day."
+  brand_color: "#283895"
+  default_prompt: "Use $exam-eligible. Born 14 March 1997, OBC. Does my age fit?"

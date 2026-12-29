@@ -1,0 +1,9 @@
+subject,topic,result,marks,negative,seconds,reason
+Maths,Percentage,wrong,2,0.5,95,careless
+Maths,Percentage,right,2,0.5,50,
+Maths,Percentage,wrong,2,0.5,110,concept
+Maths,Geometry,skipped,2,0.5,20,
+English,Cloze test,right,2,0.5,30,
+English,Cloze test,wrong,2,0.5,25,guess
+Reasoning,Series,right,2,0.5,40,
+General awareness,Polity,wrong,2,0.5,12,guess

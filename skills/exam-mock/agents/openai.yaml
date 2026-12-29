@@ -1,0 +1,5 @@
+interface:
+  display_name: "Sparow Mock analysis"
+  short_description: "See where the marks went, by reason and topic."
+  brand_color: "#283895"
+  default_prompt: "Use $exam-mock. Analyse my mock. What do I fix first?"
