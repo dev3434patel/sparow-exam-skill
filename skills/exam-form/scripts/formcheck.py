@@ -33,6 +33,26 @@ def image_info(data):
     raise ValueError("Damaged JPEG: no picture size found.")
 
 
+def damage(data):
+    """What the size numbers do not show."""
+    if data[:2] != b"\xff\xd8":
+        return [] if b"IEND" in data[-64:] else ["The file ends too early. Get the picture again."]
+    found = []
+    if data.rfind(b"\xff\xd9") < data.rfind(b"\xff\xda"):
+        found.append("The file ends too early. Get the picture again.")
+    at = data.find(b"Exif\0\0", 0, 4096) + 6
+    order = {b"II": "<", b"MM": ">"}.get(data[at:at + 2]) if at > 5 else None
+    try:
+        first = at + struct.unpack(order + "I", data[at + 4:at + 8])[0]
+        for n in range(struct.unpack(order + "H", data[first:first + 2])[0]):
+            tag, _, _, value = struct.unpack(order + "HHIH", data[first + 2 + 12 * n:first + 12 + 12 * n])
+            if tag == 0x0112 and value in (3, 5, 6, 7, 8):
+                found.append("Stored turned, as phones do. The form may show it sideways. Save an upright copy, then check again.")
+    except (struct.error, TypeError):
+        pass
+    return found
+
+
 def span(text):
     low, _, high = text.partition("-")
     try:
@@ -82,15 +102,21 @@ def main(argv=None):
         ap.error("give at least one limit from the notice")
     try:
         with open(a.file, "rb") as handle:
-            info = image_info(handle.read())
+            data = handle.read()
+        info = image_info(data)
     except (OSError, ValueError) as error:
         print(error, file=sys.stderr)
         return 2
     rows = check(os.path.getsize(a.file), info, a.kb, a.px, a.shape, a.format)
     for ok, name, text in rows:
         print(f"{'PASS' if ok else 'FIX '}  {name:7} {text}")
-    return 0 if all(row[0] for row in rows) else 1
+    faults = damage(data)
+    for text in faults:
+        print("FIX   file    " + text)
+    return 0 if all(row[0] for row in rows) and not faults else 1
 
 
 if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.exit(main())

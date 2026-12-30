@@ -1,10 +1,23 @@
 #!/usr/bin/env python3
 """Score a typed passage with full and half mistakes, in any script."""
 import argparse
+import re
 import sys
 import unicodedata
 
 HALF = ("punctuation", "spacing", "capitals", "swapped")
+
+
+# Word processors swap these in. The person pressed the plain key.
+PLAIN = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u2013": "-", "\u2014": "-", "\u2011": "-",
+                       "\u2026": "...", "\u00a0": " ", "\u200b": None, "\u200c": None, "\u200d": None, "\ufeff": None})
+
+
+def plain(text):
+    text = unicodedata.normalize("NFC", text).translate(PLAIN)
+    if re.search("[\u0900-\u097f]", text):  # many Hindi layouts type | for the full stop
+        text = text.replace("||", "\u0965").replace("|", "\u0964")
+    return text
 
 
 def bare(word):
@@ -30,44 +43,74 @@ def word_cost(want, got, half):
 def align(passage, typed, half=HALF):
     """Cheapest reading of the typed words. Passage left untyped at the end is free."""
     p, t = passage.split(), typed.split()
+    band = max(32, len(t) - len(p) + 1)
+    while True:  # leaving the middle by one word costs at least 0.5, so a cheap enough result is the best one
+        end, cost, found = align_near(p, t, half, band)
+        if cost <= band / 2 or band > len(p) + len(t):
+            return end, found
+        band = int(min(2 * cost, len(p) + len(t))) + 1  # the best result costs no more than this one
+
+
+def joined(two, one, space, half):
+    """Two words typed as one, or one as two. Returns the cost and the kinds, or None."""
+    if two == one:
+        return space, "spacing"
+    if bare(two).casefold() == bare(one).casefold() != "":
+        cost, kind = word_cost(two, one, half)
+        return space + cost, "spacing+" + kind
+    return None
+
+
+def align_near(p, t, half, band):
     n, m = len(p), len(t)
-    best = [[float("inf")] * (m + 1) for _ in range(n + 1)]
-    back = [[None] * (m + 1) for _ in range(n + 1)]
+    best = [{} for _ in range(n + 1)]
+    back = [{} for _ in range(n + 1)]
     best[0][0] = 0
+    far = float("inf")
 
     def relax(i, j, di, dj, cost, kind):
-        if best[i][j] + cost < best[i + di][j + dj]:
+        if best[i][j] + cost < best[i + di].get(j + dj, far):
             best[i + di][j + dj] = best[i][j] + cost
             back[i + di][j + dj] = (di, dj, cost, kind)
 
     space = 0.5 if "spacing" in half else 1
     swap = 0.5 if "swapped" in half else 2
     for i in range(n + 1):
-        for j in range(m + 1):
+        for j in range(max(0, i - band), min(m, i + band) + 1):
+            if j not in best[i]:
+                continue
             if i < n and j < m:
                 relax(i, j, 1, 1, *word_cost(p[i], t[j], half))
             if i < n:
                 relax(i, j, 1, 0, 1, "left out")
             if j < m:
                 relax(i, j, 0, 1, 1, "extra word")
-            if i + 1 < n and j < m and p[i] + p[i + 1] == t[j]:
-                relax(i, j, 2, 1, space, "spacing")
-            if i < n and j + 1 < m and p[i] == t[j] + t[j + 1]:
-                relax(i, j, 1, 2, space, "spacing")
+            if i + 1 < n and j < m and (hit := joined(p[i] + p[i + 1], t[j], space, half)):
+                relax(i, j, 2, 1, *hit)
+            if i < n and j + 1 < m and (hit := joined(p[i], t[j] + t[j + 1], space, half)):
+                relax(i, j, 1, 2, *hit)
             if i + 1 < n and j + 1 < m and p[i] != p[i + 1] and (p[i], p[i + 1]) == (t[j + 1], t[j]):
                 relax(i, j, 2, 2, swap, "swapped")
-    end = min(range(n + 1), key=lambda i: (best[i][m], -i))
+    end = min(range(n + 1), key=lambda i: (best[i].get(m, far), -i))
     i, j, found = end, m, []
     while i or j:
         di, dj, cost, kind = back[i][j]
+        words = " ".join(p[i - di:i]), " ".join(t[j - dj:j])
+        if kind and "+" in kind:
+            found.append((kind.split("+")[1], cost - space, *words))
+            kind, cost = "spacing", space
         if kind:
-            found.append((kind, cost, " ".join(p[i - di:i]), " ".join(t[j - dj:j])))
+            found.append((kind, cost, *words))
         i, j = i - di, j - dj
-    return end, found[::-1]
+    return end, best[end].get(m, far), found[::-1]
 
 
 def score(passage, typed, minutes, half=HALF):
+    passage, typed = plain(passage), plain(typed)
     attempted, found = align(passage, typed, half)
+    gaps = re.findall(r"\S+[ \t]{2,}\S+", typed)
+    for gap in gaps[len(re.findall(r"\S+[ \t]{2,}\S+", passage)):]:
+        found.append(("spacing", 0.5 if "spacing" in half else 1, "one space", gap))
     halves = sum(cost == 0.5 for _, cost, _, _ in found)
     fulls = sum(cost for _, cost, _, _ in found if cost >= 1)
     mistakes = fulls + halves / 2
@@ -91,7 +134,7 @@ def main(argv=None):
     if a.minutes <= 0 or strict - set(HALF):
         ap.error("minutes must be above 0 and --full takes only: " + ", ".join(HALF))
     try:
-        texts = [unicodedata.normalize("NFC", open(f, encoding="utf-8-sig").read()) for f in (a.passage, a.typed)]
+        texts = [open(f, encoding="utf-8-sig").read() for f in (a.passage, a.typed)]
     except (OSError, UnicodeError) as error:
         print(error, file=sys.stderr)
         return 2
@@ -104,4 +147,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.exit(main())

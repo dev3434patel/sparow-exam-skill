@@ -25,7 +25,7 @@ A scorecard, a screenshot or a list. The reason for each wrong answer helps most
 
 ## You get
 
-- Marks lost by reason and by topic.
+- Marks lost by reason, subject and topic, also against an older mock.
 - At most three actions for the week.
 - A note where two questions are too few to judge.
 

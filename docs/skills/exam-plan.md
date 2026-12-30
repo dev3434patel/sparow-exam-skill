@@ -9,7 +9,7 @@ More hours where the marks are.
 - Three months to go and four subjects.
 - A job, with real hours of two a day.
 - A plan that broke after three missed days.
-- Sundays off.
+- Night shifts, a wedding or a baby in the middle.
 
 ## Say this
 
@@ -26,8 +26,8 @@ Exam date, real daily hours, free days, marks and present score for each subject
 ## You get
 
 - A plan with a date on every line.
-- A mock every week and a revision phase.
-- A light last day.
+- A mock every week, on the day you choose, and a revision phase.
+- An honest sum: hours that exist against hours you hoped for.
 
 ## It will not
 

@@ -77,12 +77,15 @@ Select a picture for its guide: when to use it, what to say, what you get.
 
 | What | How | Result |
 | --- | --- | --- |
-| Tools | 6,300 random cases, each compared with a second calculation | all agree after fixes |
-| Conversations | 22 chats, scored against 92 points written beforehand | all met after fixes |
+| Tools | 6,300 random cases, each compared with a second calculation | all agree |
+| Hard cases | 26 real-life requests with traps, answered in one reply | **99.3%** of the points, no skill under 95% |
+| The same cases without a skill | same model, same files | 92.3% of the points |
 | Choosing the right skill | 91 questions for both Sparow packs, also ones that fit no skill | all right |
 | Loading | Read by Codex and installed into the Antigravity and Claude Code folders | no errors |
 
-These are results on the test cases of 29 December 2026, not a promise for every question. The app you use, and its model, change the wording and sometimes the quality.
+The hard cases, their scoring lists and the scores come from separate AI testers. They did not see how the skills work and did not know which answer used one. Skills that fell short were improved and tested again with new cases, and the table shows each case's latest score. On the plainest sums a good model does as well alone; the gain is largest where a careful order of steps matters.
+
+These are results on the test cases of 30 December 2026, not a promise for every question. The app you use, and its model, change the wording and sometimes the quality.
 
 ```bash
 python3 -m unittest discover -s tests
